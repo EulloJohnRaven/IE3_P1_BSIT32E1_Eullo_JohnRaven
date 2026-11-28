@@ -714,6 +714,7 @@
 
   <script>
     const API_BASE = "http://localhost:8000/api";
+    const genderMap = { Male: 0, Female: 1, DoNotSpecify: 2 };
 
     const state = {
       students: [],
@@ -901,7 +902,7 @@
         id,
         name: document.getElementById("sName").value.trim(),
         email: document.getElementById("sEmail").value.trim(),
-        gender: document.getElementById("sGender").value,
+        gender: genderMap[document.getElementById("sGender").value] ?? 0,
         courseId: Number(document.getElementById("sCourseId").value)
       };
       try {
@@ -1157,7 +1158,7 @@
           const payload = {
             name: document.getElementById("eName").value.trim(),
             email: document.getElementById("eEmail").value.trim(),
-            gender: document.getElementById("eGender").value,
+            gender: genderMap[document.getElementById("eGender").value] ?? 0,
             courseId: Number(document.getElementById("eCourseId").value),
             enrollDate: document.getElementById("eDate").value,
             subjectIds: selectedSubjects
@@ -1186,3 +1187,4 @@
   </script>
 </body>
 </html>
+
