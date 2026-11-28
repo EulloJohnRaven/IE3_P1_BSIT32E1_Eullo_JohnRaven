@@ -1,0 +1,1188 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Management System — Dark Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050507;
+      --surface: #0c0c10;
+      --surface-2: #14141a;
+      --surface-3: #1b1b23;
+      --border: #22222c;
+      --text: #f5f5f7;
+      --muted: #8e8ea0;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(34, 197, 94, 0.06), transparent 36%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 244px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    .count-pill {
+      font-size: 0.72rem;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .policy-box {
+      margin-top: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .policy-box strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 28px 32px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .page-heading h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-heading p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .api-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .status-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #d4d4df;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    select[multiple] {
+      min-height: 112px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface-3);
+    }
+
+    input:disabled, select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #05200e;
+      flex: 1;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-3);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .btn-edit {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-del {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 999;
+    }
+
+    .toast {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      max-width: 360px;
+    }
+
+    .toast.success { border-left: 4px solid var(--accent); }
+    .toast.error { border-left: 4px solid var(--danger); }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <div>
+            <div class="brand-title">SMS Dark Studio</div>
+            <div class="brand-sub">.NET 10 • SQLite • Port 8000</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-tab="students" onclick="switchTab('students')">
+          <span>Students</span>
+          <span class="count-pill" id="navCountStudents">0</span>
+        </button>
+        <button class="nav-btn" data-tab="courses" onclick="switchTab('courses')">
+          <span>Courses</span>
+          <span class="count-pill" id="navCountCourses">0</span>
+        </button>
+        <button class="nav-btn" data-tab="subjects" onclick="switchTab('subjects')">
+          <span>Subjects</span>
+          <span class="count-pill" id="navCountSubjects">0</span>
+        </button>
+        <button class="nav-btn" data-tab="enrolments" onclick="switchTab('enrolments')">
+          <span>Enrolment</span>
+          <span class="count-pill" id="navCountEnrolments">0</span>
+        </button>
+      </nav>
+
+      <div class="policy-box">
+        <strong>Enrollment Rule</strong>
+        New students are created exclusively via <code>POST /api/enrollments</code>. Student tab supports editing &amp; removing existing records.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-heading">
+          <h1 id="pageTitle">Students Directory</h1>
+          <p id="pageSubtitle">Inspect, update, or remove existing student records.</p>
+        </div>
+        <div class="api-status">
+          <span class="status-led" id="statusLed"></span>
+          <span id="apiBaseLabel">http://localhost:8000/api</span>
+        </div>
+      </div>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Students</div>
+          <div class="stat-val" id="statStudents">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Courses</div>
+          <div class="stat-val" id="statCourses">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Subjects</div>
+          <div class="stat-val" id="statSubjects">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Enrolments</div>
+          <div class="stat-val" id="statEnrolments">0</div>
+        </div>
+      </section>
+
+      <!-- STUDENTS PANEL -->
+      <section id="panel-students" class="workspace">
+        <div class="card">
+          <div class="card-title" id="studentFormTitle">Edit Student</div>
+          <div class="card-desc">Select "Edit" on a row to update an existing student. Creating new students happens on the Enrolment tab.</div>
+          <form id="studentForm" onsubmit="handleStudentSubmit(event)">
+            <input type="hidden" id="editStudentId" />
+            <div class="form-group">
+              <label for="sName">Full Name</label>
+              <input type="text" id="sName" placeholder="Select a student to edit" disabled required />
+            </div>
+            <div class="form-group">
+              <label for="sEmail">Email Address</label>
+              <input type="email" id="sEmail" placeholder="student@example.com" disabled required />
+            </div>
+            <div class="form-group">
+              <label for="sGender">Gender</label>
+              <select id="sGender" disabled required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="DoNotSpecify">DoNotSpecify</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sCourseId">Course</label>
+              <select id="sCourseId" disabled required></select>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn-primary" id="btnSaveStudent" disabled>Save Changes</button>
+              <button type="button" class="btn-secondary" onclick="resetStudentForm()">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Registered Students</div>
+          <div class="card-desc">Live data from <code>GET /api/students</code></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Gender</th>
+                  <th>Course</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- COURSES PANEL -->
+      <section id="panel-courses" class="workspace" style="display:none;">
+        <div class="card">
+          <div class="card-title" id="courseFormTitle">Add Course</div>
+          <div class="card-desc">Create or update a degree/program course.</div>
+          <form id="courseForm" onsubmit="handleCourseSubmit(event)">
+            <input type="hidden" id="editCourseId" />
+            <div class="form-group">
+              <label for="cCode">Course Code (3–10 chars)</label>
+              <input type="text" id="cCode" minlength="3" maxlength="10" placeholder="BSIT" required />
+            </div>
+            <div class="form-group">
+              <label for="cTitle">Course Title</label>
+              <input type="text" id="cTitle" maxlength="200" placeholder="BS Information Technology" required />
+            </div>
+            <div class="form-group">
+              <label for="cSubject">Primary Subject Area</label>
+              <input type="text" id="cSubject" maxlength="100" placeholder="Software Engineering" required />
+            </div>
+            <div class="form-group">
+              <label for="cCredits">Credits (0.5 – 6.0)</label>
+              <input type="number" id="cCredits" step="0.5" min="0.5" max="6.0" value="3.0" required />
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn-primary" id="btnSaveCourse">Save Course</button>
+              <button type="button" class="btn-secondary" onclick="resetCourseForm()">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Courses Catalog</div>
+          <div class="card-desc">Live data from <code>GET /api/courses</code></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Code</th>
+                  <th>Title</th>
+                  <th>Subject</th>
+                  <th>Credits</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="coursesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBJECTS PANEL -->
+      <section id="panel-subjects" class="workspace" style="display:none;">
+        <div class="card">
+          <div class="card-title" id="subjectFormTitle">Add Subject</div>
+          <div class="card-desc">Create subjects that can be attached during enrolment.</div>
+          <form id="subjectForm" onsubmit="handleSubjectSubmit(event)">
+            <input type="hidden" id="editSubjectId" />
+            <div class="form-group">
+              <label for="subCode">Subject Code (3–10 chars)</label>
+              <input type="text" id="subCode" minlength="3" maxlength="10" placeholder="CS101" required />
+            </div>
+            <div class="form-group">
+              <label for="subName">Subject Name</label>
+              <input type="text" id="subName" maxlength="200" placeholder="Intro to Programming" required />
+            </div>
+            <div class="form-group">
+              <label for="subDesc">Description (Optional)</label>
+              <textarea id="subDesc" rows="3" maxlength="500" placeholder="Core programming concepts..."></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn-primary" id="btnSaveSubject">Save Subject</button>
+              <button type="button" class="btn-secondary" onclick="resetSubjectForm()">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Subjects Catalog</div>
+          <div class="card-desc">Live data from <code>GET /api/subjects</code></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="subjectsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENROLMENTS PANEL -->
+      <section id="panel-enrolments" class="workspace" style="display:none;">
+        <div class="card">
+          <div class="card-title" id="enrolmentFormTitle">New Enrolment &amp; Student</div>
+          <div class="card-desc">Creates the student, enrols them in a course, and attaches selected subjects in one action.</div>
+          <form id="enrolmentForm" onsubmit="handleEnrolmentSubmit(event)">
+            <input type="hidden" id="editEnrolmentId" />
+
+            <div id="createStudentFields">
+              <div class="form-group">
+                <label for="eName">Student Name</label>
+                <input type="text" id="eName" placeholder="Jane Doe" required />
+              </div>
+              <div class="form-group">
+                <label for="eEmail">Student Email</label>
+                <input type="email" id="eEmail" placeholder="jane.doe@example.com" required />
+              </div>
+              <div class="form-group">
+                <label for="eGender">Gender</label>
+                <select id="eGender" required>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="DoNotSpecify">DoNotSpecify</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" id="editStudentIdGroup" style="display:none;">
+              <label for="eExistingStudentId">Existing Student ID</label>
+              <input type="number" id="eExistingStudentId" min="1" />
+            </div>
+
+            <div class="form-group">
+              <label for="eCourseId">Course</label>
+              <select id="eCourseId" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="eDate">Enrolment Date</label>
+              <input type="date" id="eDate" required />
+            </div>
+
+            <div class="form-group" id="subjectIdsGroup">
+              <label for="eSubjectIds">Subjects to Attach (Hold Ctrl/Cmd for multiple)</label>
+              <select id="eSubjectIds" multiple></select>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn-primary" id="btnSaveEnrolment">Create Enrolment</button>
+              <button type="button" class="btn-secondary" onclick="resetEnrolmentForm()">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Active Enrolments</div>
+          <div class="card-desc">Live data from <code>GET /api/enrollments</code></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Enroll Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="enrolmentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const API_BASE = "http://localhost:8000/api";
+
+    const state = {
+      students: [],
+      courses: [],
+      subjects: [],
+      enrolments: []
+    };
+
+    const tabMeta = {
+      students: {
+        title: "Students Directory",
+        subtitle: "View, edit, or delete existing students created through enrolment."
+      },
+      courses: {
+        title: "Courses Manager",
+        subtitle: "Add, edit, or remove academic courses."
+      },
+      subjects: {
+        title: "Subjects Catalog",
+        subtitle: "Manage subjects available during student enrolment."
+      },
+      enrolments: {
+        title: "Enrolment Desk",
+        subtitle: "Enrol a new student, assign a course, and attach subjects."
+      }
+    };
+
+    function notify(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      ["students", "courses", "subjects", "enrolments"].forEach(name => {
+        document.getElementById(`panel-${name}`).style.display = name === tabName ? "grid" : "none";
+      });
+      document.getElementById("pageTitle").textContent = tabMeta[tabName].title;
+      document.getElementById("pageSubtitle").textContent = tabMeta[tabName].subtitle;
+      if (tabName === "enrolments") {
+        populateDropdowns();
+      }
+    }
+
+    async function apiRequest(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options
+      });
+      if (!res.ok) {
+        let errText = `HTTP ${res.status}`;
+        try {
+          const data = await res.json();
+          errText = data.title || data.message || JSON.stringify(data);
+        } catch {}
+        throw new Error(errText);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function refreshAll() {
+      const results = await Promise.allSettled([
+        apiRequest("/students"),
+        apiRequest("/courses"),
+        apiRequest("/subjects"),
+        apiRequest("/enrollments")
+      ]);
+
+      state.students = results[0].status === "fulfilled" ? results[0].value : [];
+      state.courses = results[1].status === "fulfilled" ? results[1].value : [];
+      state.subjects = results[2].status === "fulfilled" ? results[2].value : [];
+      state.enrolments = results[3].status === "fulfilled" ? results[3].value : [];
+
+      const anyFailed = results.some(r => r.status === "rejected");
+      document.getElementById("statusLed").style.background = anyFailed ? "#f59e0b" : "#22c55e";
+
+      updateCounts();
+      populateDropdowns();
+      renderStudents();
+      renderCourses();
+      renderSubjects();
+      renderEnrolments();
+    }
+
+    function updateCounts() {
+      const counts = {
+        Students: state.students.length,
+        Courses: state.courses.length,
+        Subjects: state.subjects.length,
+        Enrolments: state.enrolments.length
+      };
+      for (const [key, val] of Object.entries(counts)) {
+        document.getElementById(`stat${key}`).textContent = val;
+        document.getElementById(`navCount${key}`).textContent = val;
+      }
+    }
+
+    function populateDropdowns() {
+      const courseOptions = `<option value="">Select course...</option>` +
+        state.courses.map(c => `<option value="${c.id}">${escapeHtml(c.code)} — ${escapeHtml(c.title ?? c.name ?? "")}</option>`).join("");
+
+      document.getElementById("sCourseId").innerHTML = courseOptions;
+      document.getElementById("eCourseId").innerHTML = courseOptions;
+
+      const subjectSelect = document.getElementById("eSubjectIds");
+      subjectSelect.innerHTML = state.subjects.length
+        ? state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.code)} — ${escapeHtml(s.name)}</option>`).join("")
+        : `<option disabled>No subjects available</option>`;
+
+      const dateInput = document.getElementById("eDate");
+      if (!dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    /* STUDENTS */
+    function renderStudents() {
+      const tbody = document.getElementById("studentsTableBody");
+      if (!state.students.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No students yet. Create one via the Enrolment tab.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.students.map(s => {
+        const course = state.courses.find(c => c.id === s.courseId);
+        const courseLabel = course ? `${course.code} (${course.title ?? course.name ?? ""})` : `Course #${s.courseId}`;
+        return `
+          <tr>
+            <td>${s.id}</td>
+            <td><strong>${escapeHtml(s.name)}</strong></td>
+            <td>${escapeHtml(s.email)}</td>
+            <td>${escapeHtml(s.gender)}</td>
+            <td>${escapeHtml(courseLabel)}</td>
+            <td class="actions">
+              <button class="btn-sm btn-edit" onclick="startEditStudent(${s.id})">Edit</button>
+              <button class="btn-sm btn-del" onclick="deleteStudent(${s.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function startEditStudent(id) {
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("editStudentId").value = s.id;
+      document.getElementById("studentFormTitle").textContent = `Edit Student #${s.id}`;
+      ["sName", "sEmail", "sGender", "sCourseId", "btnSaveStudent"].forEach(elId => {
+        document.getElementById(elId).disabled = false;
+      });
+      document.getElementById("sName").value = s.name ?? "";
+      document.getElementById("sEmail").value = s.email ?? "";
+      document.getElementById("sGender").value = s.gender ?? "Male";
+      document.getElementById("sCourseId").value = s.courseId ?? "";
+    }
+
+    function resetStudentForm() {
+      document.getElementById("editStudentId").value = "";
+      document.getElementById("studentFormTitle").textContent = "Edit Student";
+      document.getElementById("studentForm").reset();
+      ["sName", "sEmail", "sGender", "sCourseId", "btnSaveStudent"].forEach(elId => {
+        document.getElementById(elId).disabled = true;
+      });
+    }
+
+    async function handleStudentSubmit(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("editStudentId").value);
+      if (!id) return;
+      const payload = {
+        id,
+        name: document.getElementById("sName").value.trim(),
+        email: document.getElementById("sEmail").value.trim(),
+        gender: document.getElementById("sGender").value,
+        courseId: Number(document.getElementById("sCourseId").value)
+      };
+      try {
+        await apiRequest(`/students/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+        notify("Student updated.");
+        resetStudentForm();
+        await refreshAll();
+      } catch (err) {
+        notify(err.message, "error");
+      }
+    }
+
+    async function deleteStudent(id) {
+      try {
+        await apiRequest(`/students/${id}`, { method: "DELETE" });
+        notify("Student deleted.");
+        await refreshAll();
+      } catch (err) {
+        notify(err.message, "error");
+      }
+    }
+
+    /* COURSES */
+    function renderCourses() {
+      const tbody = document.getElementById("coursesTableBody");
+      if (!state.courses.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No courses found. Add one on the left.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.courses.map(c => `
+        <tr>
+          <td>${c.id}</td>
+          <td><strong>${escapeHtml(c.code)}</strong></td>
+          <td>${escapeHtml(c.title)}</td>
+          <td>${escapeHtml(c.subject)}</td>
+          <td>${c.credits}</td>
+          <td class="actions">
+            <button class="btn-sm btn-edit" onclick="startEditCourse(${c.id})">Edit</button>
+            <button class="btn-sm btn-del" onclick="deleteCourse(${c.id})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function startEditCourse(id) {
+      const c = state.courses.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("editCourseId").value = c.id;
+      document.getElementById("courseFormTitle").textContent = `Edit Course #${c.id}`;
+      document.getElementById("btnSaveCourse").textContent = "Update Course";
+      document.getElementById("cCode").value = c.code;
+      document.getElementById("cTitle").value = c.title;
+      document.getElementById("cSubject").value = c.subject;
+      document.getElementById("cCredits").value = c.credits;
+    }
+
+    function resetCourseForm() {
+      document.getElementById("editCourseId").value = "";
+      document.getElementById("courseFormTitle").textContent = "Add Course";
+      document.getElementById("btnSaveCourse").textContent = "Save Course";
+      document.getElementById("courseForm").reset();
+      document.getElementById("cCredits").value = "3.0";
+    }
+
+    async function handleCourseSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById("editCourseId").value;
+      const payload = {
+        code: document.getElementById("cCode").value.trim(),
+        title: document.getElementById("cTitle").value.trim(),
+        subject: document.getElementById("cSubject").value.trim(),
+        credits: Number(document.getElementById("cCredits").value)
+      };
+      try {
+        if (id) {
+          await apiRequest(`/courses/${id}`, { method: "PUT", body: JSON.stringify({ id: Number(id), ...payload }) });
+          notify("Course updated.");
+        } else {
+          await apiRequest("/courses", { method: "POST", body: JSON.stringify(payload) });
+          notify("Course created.");
+        }
+        resetCourseForm();
+        await refreshAll();
+      } catch (err) {
+        notify(err.message, "error");
+      }
+    }
+
+    async function deleteCourse(id) {
+      try {
+        await apiRequest(`/courses/${id}`, { method: "DELETE" });
+        notify("Course deleted.");
+        await refreshAll();
+      } catch (err) {
+        notify(err.message, "error");
+      }
+    }
+
+    /* SUBJECTS */
+    function renderSubjects() {
+      const tbody = document.getElementById("subjectsTableBody");
+      if (!state.subjects.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No subjects found. Add one on the left.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.subjects.map(s => `
+        <tr>
+          <td>${s.id}</td>
+          <td><strong>${escapeHtml(s.code)}</strong></td>
+          <td>${escapeHtml(s.name)}</td>
+          <td>${escapeHtml(s.description || "—")}</td>
+          <td class="actions">
+            <button class="btn-sm btn-edit" onclick="startEditSubject(${s.id})">Edit</button>
+            <button class="btn-sm btn-del" onclick="deleteSubject(${s.id})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function startEditSubject(id) {
+      const s = state.subjects.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("editSubjectId").value = s.id;
+      document.getElementById("subjectFormTitle").textContent = `Edit Subject #${s.id}`;
+      document.getElementById("btnSaveSubject").textContent = "Update Subject";
+      document.getElementById("subCode").value = s.code;
+      document.getElementById("subName").value = s.name;
+      document.getElementById("subDesc").value = s.description ?? "";
+    }
+
+    function resetSubjectForm() {
+      document.getElementById("editSubjectId").value = "";
+      document.getElementById("subjectFormTitle").textContent = "Add Subject";
+      document.getElementById("btnSaveSubject").textContent = "Save Subject";
+      document.getElementById("subjectForm").reset();
+    }
+
+    async function handleSubjectSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById("editSubjectId").value;
+      const payload = {
+        code: document.getElementById("subCode").value.trim(),
+        name: document.getElementById("subName").value.trim(),
+        description: document.getElementById("subDesc").value.trim() || null
+      };
+      try {
+        if (id) {
+          await apiRequest(`/subjects/${id}`, { method: "PUT", body: JSON.stringify({ id: Number(id), ...payload }) });
+          notify("Subject updated.");
+        } else {
+          await apiRequest("/subjects", { method: "POST", body: JSON.stringify(payload) });
+          notify("Subject created.");
+        }
+        resetSubjectForm();
+        await refreshAll();
+      } catch (err) {
+        notify(err.message, "error");
+      }
+    }
+
+    async function deleteSubject(id) {
+      try {
+        await apiRequest(`/subjects/${id}`, { method: "DELETE" });
+        notify("Subject deleted.");
+        await refreshAll();
+      } catch (err) {
+        notify(err.message, "error");
+      }
+    }
+
+    /* ENROLMENTS */
+    function renderEnrolments() {
+      const tbody = document.getElementById("enrolmentsTableBody");
+      if (!state.enrolments.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No enrolments yet. Enrol a student on the left.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.enrolments.map(enr => {
+        const student = state.students.find(st => st.id === enr.studentId);
+        const course = state.courses.find(c => c.id === enr.courseId);
+        const dateStr = (enr.enrollDate || "").slice(0, 10);
+        return `
+          <tr>
+            <td>${enr.id}</td>
+            <td>${escapeHtml(student ? `${student.name} (#${enr.studentId})` : `Student #${enr.studentId}`)}</td>
+            <td>${escapeHtml(course ? `${course.code} — ${course.title ?? ""}` : `Course #${enr.courseId}`)}</td>
+            <td>${escapeHtml(dateStr)}</td>
+            <td class="actions">
+              <button class="btn-sm btn-edit" onclick="startEditEnrolment(${enr.id})">Edit</button>
+              <button class="btn-sm btn-del" onclick="deleteEnrolment(${enr.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function startEditEnrolment(id) {
+      const enr = state.enrolments.find(x => x.id === id);
+      if (!enr) return;
+      document.getElementById("editEnrolmentId").value = enr.id;
+      document.getElementById("enrolmentFormTitle").textContent = `Edit Enrolment #${enr.id}`;
+      document.getElementById("btnSaveEnrolment").textContent = "Update Enrolment";
+
+      document.getElementById("createStudentFields").style.display = "none";
+      document.getElementById("subjectIdsGroup").style.display = "none";
+      ["eName", "eEmail", "eGender"].forEach(id => {
+        document.getElementById(id).required = false;
+      });
+
+      document.getElementById("editStudentIdGroup").style.display = "block";
+      document.getElementById("eExistingStudentId").value = enr.studentId;
+      document.getElementById("eExistingStudentId").required = true;
+      document.getElementById("eCourseId").value = enr.courseId;
+      document.getElementById("eDate").value = (enr.enrollDate || "").slice(0, 10);
+    }
+
+    function resetEnrolmentForm() {
+      document.getElementById("editEnrolmentId").value = "";
+      document.getElementById("enrolmentFormTitle").textContent = "New Enrolment & Student";
+      document.getElementById("btnSaveEnrolment").textContent = "Create Enrolment";
+      document.getElementById("enrolmentForm").reset();
+
+      document.getElementById("createStudentFields").style.display = "block";
+      document.getElementById("subjectIdsGroup").style.display = "block";
+      ["eName", "eEmail", "eGender"].forEach(id => {
+        document.getElementById(id).required = true;
+      });
+
+      document.getElementById("editStudentIdGroup").style.display = "none";
+      document.getElementById("eExistingStudentId").required = false;
+      document.getElementById("eDate").value = new Date().toISOString().slice(0, 10);
+    }
+
+    async function handleEnrolmentSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editEnrolmentId").value;
+
+      try {
+        if (editId) {
+          const payload = {
+            id: Number(editId),
+            studentId: Number(document.getElementById("eExistingStudentId").value),
+            courseId: Number(document.getElementById("eCourseId").value),
+            enrollDate: document.getElementById("eDate").value
+          };
+          await apiRequest(`/enrollments/${editId}`, { method: "PUT", body: JSON.stringify(payload) });
+          notify("Enrolment updated.");
+        } else {
+          const selectedSubjects = Array.from(document.getElementById("eSubjectIds").selectedOptions)
+            .map(opt => Number(opt.value))
+            .filter(n => !Number.isNaN(n));
+
+          const payload = {
+            name: document.getElementById("eName").value.trim(),
+            email: document.getElementById("eEmail").value.trim(),
+            gender: document.getElementById("eGender").value,
+            courseId: Number(document.getElementById("eCourseId").value),
+            enrollDate: document.getElementById("eDate").value,
+            subjectIds: selectedSubjects
+          };
+          await apiRequest("/enrollments", { method: "POST", body: JSON.stringify(payload) });
+          notify("Student & enrolment created.");
+        }
+        resetEnrolmentForm();
+        await refreshAll();
+      } catch (err) {
+        notify(err.message, "error");
+      }
+    }
+
+    async function deleteEnrolment(id) {
+      try {
+        await apiRequest(`/enrollments/${id}`, { method: "DELETE" });
+        notify("Enrolment deleted.");
+        await refreshAll();
+      } catch (err) {
+        notify(err.message, "error");
+      }
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
