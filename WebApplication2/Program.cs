@@ -23,6 +23,7 @@ builder.Services.AddControllers()
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<ISubjectsRepository, SubjectsRepository>();
 builder.Services.AddScoped<IStudentsRepository, StudentsRepository>();
 builder.Services.AddScoped<ICoursesRepository, CoursesRepository>();
 builder.Services.AddSwaggerGen();
@@ -83,4 +84,5 @@ app.MapGet("/api/instructions", (IWebHostEnvironment env) =>
 app.Run();
 
 record InstructionFile(string Name, string Content);
+
 
