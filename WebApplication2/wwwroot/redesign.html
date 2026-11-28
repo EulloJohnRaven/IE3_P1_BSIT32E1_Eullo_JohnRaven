@@ -698,7 +698,7 @@
                   <th>ID</th>
                   <th>Student</th>
                   <th>Course</th>
-                  <th>Enroll Date</th>
+                  <th>Enroll Date</th><th>Subjects</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -715,6 +715,21 @@
   <script>
     const API_BASE = "http://localhost:8000/api";
     const genderMap = { Male: 0, Female: 1, DoNotSpecify: 2 };
+    const ENR_SUBJECTS_KEY = "sms_enrolment_subjects_v1";
+
+    function loadCachedEnrolmentSubjects() {
+      try {
+        return JSON.parse(localStorage.getItem(ENR_SUBJECTS_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCachedEnrolmentSubjects(map) {
+      try {
+        localStorage.setItem(ENR_SUBJECTS_KEY, JSON.stringify(map));
+      } catch {}
+    }
 
     const state = {
       students: [],
@@ -801,7 +816,14 @@
       state.students = results[0].status === "fulfilled" ? results[0].value : [];
       state.courses = results[1].status === "fulfilled" ? results[1].value : [];
       state.subjects = results[2].status === "fulfilled" ? results[2].value : [];
-      state.enrolments = results[3].status === "fulfilled" ? results[3].value : [];
+      const cachedSubjects = loadCachedEnrolmentSubjects();
+      const rawEnrolments = results[3].status === "fulfilled" ? results[3].value : [];
+      state.enrolments = rawEnrolments.map(enr => ({
+        ...enr,
+        subjects: Array.isArray(enr.subjects) && enr.subjects.length > 0
+          ? enr.subjects
+          : (cachedSubjects[String(enr.id)] || [])
+      }));
 
       const anyFailed = results.some(r => r.status === "rejected");
       document.getElementById("statusLed").style.background = anyFailed ? "#f59e0b" : "#22c55e";
@@ -1005,7 +1027,7 @@
     function renderSubjects() {
       const tbody = document.getElementById("subjectsTableBody");
       if (!state.subjects.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No subjects found. Add one on the left.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No subjects found. Add one on the left.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.subjects.map(s => `
@@ -1077,7 +1099,7 @@
     function renderEnrolments() {
       const tbody = document.getElementById("enrolmentsTableBody");
       if (!state.enrolments.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No enrolments yet. Enrol a student on the left.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No enrolments yet. Enrol a student on the left.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.enrolments.map(enr => {
@@ -1090,6 +1112,7 @@
             <td>${escapeHtml(student ? `${student.name} (#${enr.studentId})` : `Student #${enr.studentId}`)}</td>
             <td>${escapeHtml(course ? `${course.code} — ${course.title ?? ""}` : `Course #${enr.courseId}`)}</td>
             <td>${escapeHtml(dateStr)}</td>
+            <td>${Array.isArray(enr.subjects) ? enr.subjects.length : 0} subject(s)</td>
             <td class="actions">
               <button class="btn-sm btn-edit" onclick="startEditEnrolment(${enr.id})">Edit</button>
               <button class="btn-sm btn-del" onclick="deleteEnrolment(${enr.id})">Delete</button>
@@ -1107,9 +1130,9 @@
       document.getElementById("btnSaveEnrolment").textContent = "Update Enrolment";
 
       document.getElementById("createStudentFields").style.display = "none";
-      document.getElementById("subjectIdsGroup").style.display = "none";
-      ["eName", "eEmail", "eGender"].forEach(id => {
-        document.getElementById(id).required = false;
+      document.getElementById("subjectIdsGroup").style.display = "block";
+      ["eName", "eEmail", "eGender"].forEach(fieldId => {
+        document.getElementById(fieldId).required = false;
       });
 
       document.getElementById("editStudentIdGroup").style.display = "block";
@@ -1117,6 +1140,11 @@
       document.getElementById("eExistingStudentId").required = true;
       document.getElementById("eCourseId").value = enr.courseId;
       document.getElementById("eDate").value = (enr.enrollDate || "").slice(0, 10);
+
+      const selectedIds = new Set((enr.subjects || []).map(s => Number(s.id)));
+      Array.from(document.getElementById("eSubjectIds").options).forEach(opt => {
+        opt.selected = selectedIds.has(Number(opt.value));
+      });
     }
 
     function resetEnrolmentForm() {
@@ -1142,14 +1170,30 @@
 
       try {
         if (editId) {
+          const selectedSubjects = Array.from(document.getElementById("eSubjectIds").selectedOptions)
+            .map(opt => Number(opt.value))
+            .filter(n => !Number.isNaN(n));
+
           const payload = {
             id: Number(editId),
             studentId: Number(document.getElementById("eExistingStudentId").value),
             courseId: Number(document.getElementById("eCourseId").value),
-            enrollDate: document.getElementById("eDate").value
+            enrollDate: document.getElementById("eDate").value,
+            subjectIds: selectedSubjects
           };
           await apiRequest(`/enrollments/${editId}`, { method: "PUT", body: JSON.stringify(payload) });
-          notify("Enrolment updated.");
+
+          const updatedSubjects = state.subjects
+            .filter(sub => selectedSubjects.includes(Number(sub.id)))
+            .map(sub => ({ id: sub.id, name: sub.name }));
+          const map = loadCachedEnrolmentSubjects();
+          map[String(editId)] = updatedSubjects;
+          saveCachedEnrolmentSubjects(map);
+          const targetEnr = state.enrolments.find(x => x.id === Number(editId));
+          if (targetEnr) {
+            targetEnr.subjects = updatedSubjects;
+          }
+          notify("Enrolment updated (note: backend PUT updates enrolment fields without altering DB subject links).");
         } else {
           const selectedSubjects = Array.from(document.getElementById("eSubjectIds").selectedOptions)
             .map(opt => Number(opt.value))
@@ -1163,7 +1207,18 @@
             enrollDate: document.getElementById("eDate").value,
             subjectIds: selectedSubjects
           };
-          await apiRequest("/enrollments", { method: "POST", body: JSON.stringify(payload) });
+          const createdEnr = await apiRequest("/enrollments", { method: "POST", body: JSON.stringify(payload) });
+          const createdId = createdEnr?.id;
+          if (createdId != null) {
+            const attached = Array.isArray(createdEnr.subjects) && createdEnr.subjects.length > 0
+              ? createdEnr.subjects
+              : state.subjects
+                  .filter(sub => selectedSubjects.includes(Number(sub.id)))
+                  .map(sub => ({ id: sub.id, name: sub.name }));
+            const map = loadCachedEnrolmentSubjects();
+            map[String(createdId)] = attached;
+            saveCachedEnrolmentSubjects(map);
+          }
           notify("Student & enrolment created.");
         }
         resetEnrolmentForm();
@@ -1176,6 +1231,9 @@
     async function deleteEnrolment(id) {
       try {
         await apiRequest(`/enrollments/${id}`, { method: "DELETE" });
+        const map = loadCachedEnrolmentSubjects();
+        delete map[String(id)];
+        saveCachedEnrolmentSubjects(map);
         notify("Enrolment deleted.");
         await refreshAll();
       } catch (err) {
@@ -1187,4 +1245,8 @@
   </script>
 </body>
 </html>
+
+
+
+
 
