@@ -500,6 +500,7 @@
             <div class="form-group">
               <label for="sGender">Gender</label>
               <select id="sGender" disabled required>
+                <option value="" disabled selected>Select gender...</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
                 <option value="DoNotSpecify">DoNotSpecify</option>
@@ -715,6 +716,22 @@
   <script>
     const API_BASE = "http://localhost:8000/api";
     const genderMap = { Male: 0, Female: 1, DoNotSpecify: 2 };
+    const genderByIndex = ["Male", "Female", "DoNotSpecify"];
+
+    function normalizeGender(val) {
+      if (typeof val === "number") {
+        return genderByIndex[val] ?? "";
+      }
+      if (typeof val === "string") {
+        if (val === "0" || val === "1" || val === "2") {
+          return genderByIndex[Number(val)] ?? "";
+        }
+        if (genderMap[val] !== undefined) {
+          return val;
+        }
+      }
+      return "";
+    }
     const ENR_SUBJECTS_KEY = "sms_enrolment_subjects_v1";
 
     function loadCachedEnrolmentSubjects() {
@@ -882,7 +899,7 @@
             <td>${s.id}</td>
             <td><strong>${escapeHtml(s.name)}</strong></td>
             <td>${escapeHtml(s.email)}</td>
-            <td>${escapeHtml(s.gender)}</td>
+            <td>${escapeHtml(normalizeGender(s.gender) || "—")}</td>
             <td>${escapeHtml(courseLabel)}</td>
             <td class="actions">
               <button class="btn-sm btn-edit" onclick="startEditStudent(${s.id})">Edit</button>
@@ -903,7 +920,7 @@
       });
       document.getElementById("sName").value = s.name ?? "";
       document.getElementById("sEmail").value = s.email ?? "";
-      document.getElementById("sGender").value = s.gender ?? "Male";
+      document.getElementById("sGender").value = normalizeGender(s.gender);
       document.getElementById("sCourseId").value = s.courseId ?? "";
     }
 
@@ -911,6 +928,7 @@
       document.getElementById("editStudentId").value = "";
       document.getElementById("studentFormTitle").textContent = "Edit Student";
       document.getElementById("studentForm").reset();
+      document.getElementById("sGender").value = "";
       ["sName", "sEmail", "sGender", "sCourseId", "btnSaveStudent"].forEach(elId => {
         document.getElementById(elId).disabled = true;
       });
@@ -1161,6 +1179,7 @@
 
       document.getElementById("editStudentIdGroup").style.display = "none";
       document.getElementById("eExistingStudentId").required = false;
+      document.getElementById("eGender").value = "";
       document.getElementById("eDate").value = new Date().toISOString().slice(0, 10);
     }
 
@@ -1245,6 +1264,7 @@
   </script>
 </body>
 </html>
+
 
 
 
